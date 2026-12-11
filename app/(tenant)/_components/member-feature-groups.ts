@@ -23,7 +23,7 @@ export const MEMBER_FEATURE_GROUPS: MemberFeatureGroup[] = [
   {
     key: 'training',
     label: 'تمرین',
-    items: pick(['/home', '/plan', '/workout', '/library', '/stats']),
+    items: pick(['/home', '/plan', '/workout', '/library', '/stats', '/tools']),
   },
   {
     key: 'insight',

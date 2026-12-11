@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import BodyMapPanel from '@/app/(tenant)/_components/progress/body-map-panel'
+import { GymmaneArt } from '@/components/exercise/gymmane-art'
 import {
   Dumbbell,
   Eye,
@@ -113,9 +114,7 @@ export default function ExerciseCard({
             )}
           </>
         ) : (
-          <span className="text-muted-foreground px-2 text-center text-xs">
-            تصویر موجود نیست
-          </span>
+          <GymmaneArt name={exercise.name} alt={exercise.name} />
         )}
       </button>
 

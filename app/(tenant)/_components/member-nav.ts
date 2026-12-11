@@ -13,6 +13,7 @@ import {
   Radio,
   Ruler,
   Scale,
+  Wrench,
   Settings,
   UserRoundPen,
   type LucideIcon,
@@ -36,6 +37,7 @@ export const MEMBER_NAV: MemberNavItem[] = [
   { href: '/workout', label: 'تمرین', icon: Dumbbell },
   { href: '/library', label: 'کتابخانه', shortLabel: 'حرکات', icon: BookOpen },
   { href: '/stats', label: 'آمار', icon: ChartNoAxesColumn },
+  { href: '/tools', label: 'ابزارها', icon: Wrench },
 ]
 
 /** Secondary destinations - too many for the tab bar, so they live in the account menu. */

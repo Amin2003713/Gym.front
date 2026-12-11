@@ -1,11 +1,13 @@
 'use client'
 
-import { Dumbbell, LoaderCircle, Pencil, X } from '@/components/icons'
 import { useEffect, useRef, useState } from 'react'
 
 import BodyMapPanel from '@/app/(tenant)/_components/progress/body-map-panel'
-import { toast } from '@/lib/toast'
+import { GymmaneArt } from '@/components/exercise/gymmane-art'
+import { Dumbbell, LoaderCircle, Pencil, X } from '@/components/icons'
+import { gymmaneArtSlug } from '@/features/gym/components/gymmane-art-map'
 import { muscleSlugs } from '@/lib/muscle-mapping'
+import { toast } from '@/lib/toast'
 
 import { exerciseApi } from '../_api/exercise-api'
 import { mapExerciseMediaAssets, type ExerciseAsset } from '../_model/exercise-assets'
@@ -194,6 +196,14 @@ export default function ExerciseDetailDialog({
               <div>
                 {assets.length > 0 ? (
                   <ExerciseAssetGallery assets={assets} />
+                ) : gymmaneArtSlug(detail.name) ? (
+                  <div className="bg-muted/30 flex min-h-40 items-center justify-center rounded-lg border p-4">
+                    <GymmaneArt
+                      name={detail.name}
+                      alt={detail.name}
+                      className="h-48 w-full object-contain"
+                    />
+                  </div>
                 ) : (
                   <div className="bg-muted/30 flex min-h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-center">
                     <Dumbbell className="text-muted-foreground size-8 opacity-60" />
