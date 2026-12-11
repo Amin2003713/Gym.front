@@ -46,3 +46,6 @@ next-env.d.ts
 certificates
 # Local development HTTPS certificates
 /certificates/
+
+# Local tooling metadata
+.freebuff/
