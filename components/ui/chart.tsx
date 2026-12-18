@@ -153,7 +153,10 @@ function ChartTooltipContent<TValue extends ValueType, TName extends NameType>({
     if (labelFormatter) {
       return (
         <div className={cn('font-medium', labelClassName)}>
-          {labelFormatter(value, payload)}
+          {labelFormatter(
+            value,
+            payload as unknown as Parameters<NonNullable<typeof labelFormatter>>[1],
+          )}
         </div>
       )
     }
@@ -202,7 +205,9 @@ function ChartTooltipContent<TValue extends ValueType, TName extends NameType>({
               )}
             >
               {formatter && item?.value !== undefined && item.name ? (
-                formatter(item.value, item.name, item, index, item.payload)
+                (
+                  formatter as unknown as (...args: unknown[]) => React.ReactNode
+                )(item.value, item.name, item, index, item.payload)
               ) : (
                 <>
                   {itemConfig?.icon ? (

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { listCoachAssignments } from '@/app/(tenant)/_api/assignment-api'
 import { listCoachConversations } from '@/app/(tenant)/_api/coach-api'
+import { listRecentMemberNotes } from '@/app/(tenant)/_api/workout-api'
 import {
   PlanAssignmentStatus,
   type CoachAssignmentItem,
@@ -14,8 +15,10 @@ import {
   CoachConversationStatus,
   type CoachConversationSummary,
 } from '@/app/(tenant)/_model/coach'
+import type { RecentSessionNoteItem } from '@/app/(tenant)/_model/workout.types'
 import {
   ArrowUpLeft,
+  BookOpen,
   CheckCircle2,
   Dumbbell,
   Inbox,
@@ -48,6 +51,7 @@ export function StaffDashboard() {
   const { isAdmin, isTrainer } = useUserRoles()
   const [assignments, setAssignments] = useState<CoachAssignmentItem[]>([])
   const [requests, setRequests] = useState<CoachConversationSummary[]>([])
+  const [journalNotes, setJournalNotes] = useState<RecentSessionNoteItem[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -57,7 +61,8 @@ export function StaffDashboard() {
     void Promise.allSettled([
       listCoachAssignments({ pageSize: 60 }),
       listCoachConversations(),
-    ]).then(([assignmentResult, conversationResult]) => {
+      listRecentMemberNotes(8),
+    ]).then(([assignmentResult, conversationResult, notesResult]) => {
       if (cancelled) return
 
       if (assignmentResult.status === 'fulfilled')
@@ -69,6 +74,9 @@ export function StaffDashboard() {
             (row) => row.kind === CoachConversationKind.Human,
           ),
         )
+
+      if (notesResult.status === 'fulfilled')
+        setJournalNotes(notesResult.value.filter((row) => row.notes?.trim()))
 
       setLoading(false)
     })
@@ -258,6 +266,52 @@ export function StaffDashboard() {
                         : ''}
                     </span>
                   </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </DashboardPanel>
+
+        <DashboardPanel
+          title="دفتر تمرین اعضا"
+          description="یادداشت‌های اعضا روی جلسه‌های تمرین؛ خودکار از همان جلسه‌ها خوانده می‌شود"
+          action={
+            <Button asChild size="sm" variant="outline">
+              <Link href="/console/trainers/overview">
+                گزارش شاگردان <ArrowUpLeft className="size-4" />
+              </Link>
+            </Button>
+          }
+        >
+          {journalNotes.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 py-8 text-center">
+              <BookOpen className="text-muted-foreground size-7" />
+              <p className="text-sm font-semibold">هنوز یادداشتی ثبت نشده</p>
+              <p className="text-muted-foreground max-w-sm text-xs leading-6">
+                وقتی عضوی بعد از جلسهٔ تمرین یادداشت بنویسد، همان‌جا در دفتر تمرین او ذخیره
+                می‌شود و این‌جا هم دیده می‌شود.
+              </p>
+            </div>
+          ) : (
+            <ul className="space-y-2">
+              {journalNotes.map((note) => (
+                <li key={note.sessionId} className="rounded-xl border p-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-sm font-semibold">
+                      {note.memberName?.trim() || 'عضو باشگاه'}
+                    </span>
+                    <span className="text-muted-foreground text-[10px] tabular-nums">
+                      {activityFmt.format(
+                        new Date(note.completedAt ?? note.startedAt),
+                      )}
+                    </span>
+                  </div>
+                  <p className="text-muted-foreground mt-0.5 text-[11px]">
+                    {note.title?.trim() || 'جلسهٔ تمرین'}
+                  </p>
+                  <p className="mt-2 text-xs leading-6 whitespace-pre-line">
+                    {note.notes?.trim()}
+                  </p>
                 </li>
               ))}
             </ul>

@@ -127,6 +127,8 @@ export interface SessionResponse {
   dayNumber?: number | null
   startedAt?: string
   completedAt?: string | null
+  /** Journal note written on this session; the staff dashboard reads it too. */
+  notes?: string | null
   exercises: SessionExerciseItem[]
   [key: string]: unknown
 }
@@ -150,6 +152,16 @@ export interface WorkoutListItem {
   /** Journal note saved on the session; null when never written. */
   notes?: string | null
   [key: string]: unknown
+}
+export interface RecentSessionNoteItem {
+  sessionId: string
+  memberUserId: string
+  memberName?: string | null
+  title?: string | null
+  notes?: string | null
+  startedAt: string
+  completedAt?: string | null
+  type?: string
 }
 export interface ExerciseSearchItem {
   id: string

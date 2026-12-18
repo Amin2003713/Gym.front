@@ -3,6 +3,7 @@ import type {
   ExerciseSearchResponse,
   HistoryResponse,
   RecentExerciseItem,
+  RecentSessionNoteItem,
   SessionResponse,
   StartSessionResponse,
   WorkoutListItem,
@@ -56,6 +57,9 @@ export const listMyWorkouts = (
       }
     | WorkoutListItem[]
   >(`${BASE}/mine?${query({ type, cursor, pageSize, memberId })}`)
+/** Staff dashboard: latest journal notes, read straight from completed workout sessions. */
+export const listRecentMemberNotes = (take = 12) =>
+  readData<RecentSessionNoteItem[]>(`${BASE}/recent-notes?take=${take}`)
 export const updateWorkoutNotes = (sessionId: string, notes: string | null) =>
   updateData<
     { notes: string | null },

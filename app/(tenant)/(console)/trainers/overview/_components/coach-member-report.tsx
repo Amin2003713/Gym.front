@@ -267,6 +267,11 @@ export function CoachMemberReport() {
     }
   }, [sessions, summary])
 
+  const sessionNotes = useMemo(
+    () => sessions.filter((session) => session.notes?.trim()).slice(0, 6),
+    [sessions],
+  )
+
   const weightTrend = summary?.weightKg ?? null
   const adherence = selected
     ? Math.round((selected.completed / Math.max(1, selected.total)) * 100)
@@ -469,6 +474,42 @@ export function CoachMemberReport() {
                   )}
                 </section>
               </div>
+
+              <section className="bg-card overflow-hidden rounded-2xl border shadow-sm">
+                <div className="flex items-center justify-between border-b px-4 py-3">
+                  <h3 className="text-sm font-bold">یادداشت‌های دفتر تمرین</h3>
+                  <span className="text-muted-foreground text-xs">
+                    {fa(sessionNotes.length)} یادداشت
+                  </span>
+                </div>
+                {sessionNotes.length === 0 ? (
+                  <p className="text-muted-foreground p-6 text-center text-sm">
+                    این شاگرد هنوز یادداشتی روی جلسه‌های اخیرش ننوشته است.
+                  </p>
+                ) : (
+                  <ul className="divide-y">
+                    {sessionNotes.map((session) => (
+                      <li key={session.id} className="px-4 py-3">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span className="text-sm font-semibold">
+                            {session.title?.trim() || 'جلسهٔ تمرین'}
+                          </span>
+                          <span className="text-muted-foreground text-[11px] tabular-nums">
+                            {session.completedAt || session.startedAt
+                              ? dateFmt.format(
+                                  new Date(session.completedAt ?? session.startedAt ?? ''),
+                                )
+                              : '—'}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-6 whitespace-pre-line">
+                          {session.notes?.trim()}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
 
               <section className="bg-card overflow-hidden rounded-2xl border shadow-sm">
                 <div className="flex items-center justify-between border-b px-4 py-3">

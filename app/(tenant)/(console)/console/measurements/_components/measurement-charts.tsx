@@ -107,8 +107,11 @@ export function MeasurementTrendChart({
               />
               <Tooltip
                 contentStyle={tooltipStyle}
-                labelFormatter={(label: string) => label}
-                formatter={(value: number) => [`${fa(value)} ${field.unit}`, field.label]}
+                labelFormatter={(label) => String(label ?? '')}
+                formatter={(value) => [
+                  `${fa(Number(value ?? 0))} ${field.unit}`,
+                  field.label,
+                ]}
               />
               <Line
                 type="monotone"
