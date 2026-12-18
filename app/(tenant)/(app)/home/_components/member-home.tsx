@@ -29,6 +29,7 @@ import {
 } from '@/app/(tenant)/_api/training-api'
 import { getNextSession } from '@/app/(tenant)/_api/workout-api'
 import { GamificationSection } from '@/app/(tenant)/_components/gamification/gamification-section'
+import { ReadinessCard } from './readiness-card'
 import { MemberChecklist } from '@/app/(tenant)/_components/onboarding/member-checklist'
 import BodyMapPanel from '@/app/(tenant)/_components/progress/body-map-panel'
 import {
@@ -409,6 +410,8 @@ export function MemberHome() {
           icon={Trophy}
         />
       </section>
+
+      <ReadinessCard />
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)]">
         <DashboardPanel

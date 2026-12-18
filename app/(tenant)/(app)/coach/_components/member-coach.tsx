@@ -5,12 +5,14 @@ import { useEffect, useState } from 'react'
 
 import {
   createCoachConversation,
+  getCoachAiInfo,
   listCoachConversations,
 } from '@/app/(tenant)/_api/coach-api'
 import { CoachChat } from '@/app/(tenant)/_components/coach/coach-chat'
 import {
   COACH_KIND_COPY,
   CoachConversationKind,
+  type CoachAiInfo,
   type CoachConversationSummary,
 } from '@/app/(tenant)/_model/coach'
 import { Button } from '@/components/ui/button'
@@ -31,6 +33,19 @@ export function MemberCoach() {
   const [starting, setStarting] = useState(false)
   const [loading, setLoading] = useState(true)
   const [version, setVersion] = useState(0)
+  const [aiInfo, setAiInfo] = useState<CoachAiInfo | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    void getCoachAiInfo()
+      .then((info) => {
+        if (!cancelled) setAiInfo(info)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -123,6 +138,16 @@ export function MemberCoach() {
 
       <p className="text-muted-foreground text-xs leading-5">{COACH_KIND_COPY[kind].hint}</p>
 
+      {kind === CoachConversationKind.Ai && aiInfo && (
+        <div className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span className="bg-primary/10 text-primary rounded-full px-2.5 py-1 font-semibold">
+            {aiInfo.name}
+          </span>
+          <span dir="ltr">{aiInfo.model}</span>
+          <span>· ابزارها: تمرین، آمادگی، تغذیه</span>
+        </div>
+      )}
+
       {loading ? (
         <div className="text-muted-foreground flex h-40 items-center justify-center text-xs">
           <Loader2 className="me-1 size-4 animate-spin" />
@@ -167,6 +192,27 @@ export function MemberCoach() {
               <h2 className="font-bold">
                 {kind === CoachConversationKind.Ai ? 'از مربی هوشمند بپرس' : 'برای مربی بنویس'}
               </h2>
+
+              {kind === CoachConversationKind.Ai && (
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    'این هفته آمادگی‌ام چطور بود؟',
+                    'امروز چقدر کالری و پروتئین خوردم؟',
+                    'برای پیشرفت پرس سینه چه پیشنهادی داری؟',
+                    'برنامه تمرین این هفته‌ام را بازبینی کن.',
+                  ].map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => setDraft(prompt)}
+                      className="border-input text-muted-foreground hover:bg-muted rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <textarea
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}

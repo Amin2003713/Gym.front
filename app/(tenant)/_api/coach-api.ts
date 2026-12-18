@@ -1,6 +1,7 @@
 import { createData, readData, updateData } from '@/core/http-service'
 
 import type {
+  CoachAiInfo,
   CoachConversation,
   CoachConversationKind,
   CoachConversationStatus,
@@ -9,6 +10,9 @@ import type {
 } from '../_model/coach'
 
 const route = 'coach/conversations'
+
+/** Identity of the assistant; the API never exposes the upstream provider or model. */
+export const getCoachAiInfo = () => readData<CoachAiInfo>('coach/ai')
 
 /** Threads of the caller; staff receive the human queue instead of their own AI chats. */
 export const listCoachConversations = () =>

@@ -24,6 +24,38 @@ export function normalizeSessionStatus(value: unknown): WorkoutSessionStatus | n
   return null
 }
 
+/** How a set was performed; matches Domain.Workouts.Enums.SetType (numbers on the wire). */
+export enum SetType {
+  Normal = 0,
+  Warmup = 1,
+  Drop = 2,
+  Failure = 3,
+  RestPause = 4,
+  Cluster = 5,
+}
+
+export const SET_TYPE_LABELS: Record<number, string> = {
+  [SetType.Normal]: 'اصلی',
+  [SetType.Warmup]: 'گرم‌کردن',
+  [SetType.Drop]: 'دراپ',
+  [SetType.Failure]: 'تا ناتوانی',
+  [SetType.RestPause]: 'رست-پاز',
+  [SetType.Cluster]: 'کلاستر',
+}
+
+export function normalizeSetType(value: unknown, isWarmup?: boolean): SetType {
+  const numeric = typeof value === 'string' && value !== '' ? Number(value) : value
+  if (typeof numeric === 'number' && Number.isInteger(numeric) && numeric >= 0 && numeric <= 5)
+    return numeric as SetType
+  if (typeof value === 'string') {
+    const match = Object.entries(SetType).find(
+      ([name, code]) => typeof code === 'number' && name.toLowerCase() === value.toLowerCase(),
+    )
+    if (match) return match[1] as SetType
+  }
+  return isWarmup ? SetType.Warmup : SetType.Normal
+}
+
 export interface LoggedSetItem {
   setId: string
   setNumber: number
@@ -32,6 +64,8 @@ export interface LoggedSetItem {
   rir?: number | null
   rpe?: number | null
   isWarmup: boolean
+  /** Set kind (warm-up, drop, failure…); older payloads only carry isWarmup. */
+  setType?: SetType | number | null
   completedAt?: string | null
   /** Measured rest before this set (seconds); null when no countdown was used. */
   restSeconds?: number | null
@@ -113,6 +147,8 @@ export interface WorkoutListItem {
   totalVolumeKg?: number
   totalSets?: number
   distinctExercises?: number
+  /** Journal note saved on the session; null when never written. */
+  notes?: string | null
   [key: string]: unknown
 }
 export interface ExerciseSearchItem {
@@ -139,7 +175,7 @@ export interface CompleteSessionResponse {
   assignmentCompleted?: boolean
 }
 export interface HistoryResponse {
-  items: Array<{ id: string; setNumber: number; reps: number; weightKg: number; rir?: number | null; isWarmup: boolean; completedAt: string; e1Rm?: number; isBest?: boolean }>
+  items: Array<{ id: string; setNumber: number; reps: number; weightKg: number; rir?: number | null; isWarmup: boolean; setType?: SetType | number | null; completedAt: string; e1Rm?: number; isBest?: boolean }>
   bestSet?: unknown
   nextCursor?: string | null
 }

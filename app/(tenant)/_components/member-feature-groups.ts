@@ -23,12 +23,12 @@ export const MEMBER_FEATURE_GROUPS: MemberFeatureGroup[] = [
   {
     key: 'training',
     label: 'تمرین',
-    items: pick(['/home', '/plan', '/workout', '/library', '/stats', '/tools']),
+    items: pick(['/home', '/plan', '/workout', '/library', '/journal', '/nutrition', '/stats', '/tools']),
   },
   {
     key: 'insight',
     label: 'تحلیل و پیشرفت',
-    items: pick(['/muscles', '/structural-balance', '/measurements', '/progress-photos']),
+    items: pick(['/muscles', '/structural-balance', '/measurements', '/progress-photos', '/recap']),
   },
   {
     key: 'gym',

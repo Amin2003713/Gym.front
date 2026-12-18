@@ -4,6 +4,7 @@ import {
   ChartNoAxesColumn,
   CreditCard,
   Dumbbell,
+  FileText,
   House,
   Image as ImageIcon,
   LockKeyhole,
@@ -14,6 +15,8 @@ import {
   Ruler,
   Scale,
   Wrench,
+  Utensils,
+  Trophy,
   Settings,
   UserRoundPen,
   type LucideIcon,
@@ -37,7 +40,6 @@ export const MEMBER_NAV: MemberNavItem[] = [
   { href: '/workout', label: 'تمرین', icon: Dumbbell },
   { href: '/library', label: 'کتابخانه', shortLabel: 'حرکات', icon: BookOpen },
   { href: '/stats', label: 'آمار', icon: ChartNoAxesColumn },
-  { href: '/tools', label: 'ابزارها', icon: Wrench },
 ]
 
 /** Secondary destinations - too many for the tab bar, so they live in the account menu. */
@@ -49,6 +51,10 @@ export const MEMBER_MORE: MemberNavItem[] = [
   { href: '/structural-balance', label: 'تعادل ساختاری', icon: Scale },
   { href: '/measurements', label: 'اندازه‌گیری', icon: Ruler },
   { href: '/progress-photos', label: 'عکس پیشرفت', icon: ImageIcon },
+  { href: '/journal', label: 'دفتر تمرین', icon: FileText },
+  { href: '/nutrition', label: 'تغذیه', icon: Utensils },
+  { href: '/recap', label: 'مرور ماه', icon: Trophy },
+  { href: '/tools', label: 'ابزارها', icon: Wrench },
   { href: '/coach', label: 'مربی', icon: MessagesSquare },
   { href: '/live', label: 'کلاس آنلاین', icon: Radio },
   { href: '/support', label: 'پشتیبانی', icon: LifeBuoy },

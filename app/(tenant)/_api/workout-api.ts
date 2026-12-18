@@ -11,6 +11,7 @@ import type {
 import {
   createData,
   deleteData,
+  readBlob,
   readData,
   updateData,
 } from '@/core/http-service'
@@ -55,6 +56,11 @@ export const listMyWorkouts = (
       }
     | WorkoutListItem[]
   >(`${BASE}/mine?${query({ type, cursor, pageSize, memberId })}`)
+export const updateWorkoutNotes = (sessionId: string, notes: string | null) =>
+  updateData<
+    { notes: string | null },
+    { sessionId: string; notes: string | null }
+  >(`${BASE}/${encodeURIComponent(sessionId)}/notes`, { notes })
 export const addWorkoutExercise = (
   sessionId: string,
   payload: {
@@ -85,6 +91,8 @@ export const logWorkoutSets = (
       rir?: number
       rpe?: number
       isWarmup: boolean
+      /** Set kind (Domain.Workouts.Enums.SetType). 1 = warm-up. */
+      setType: number
       clientRequestId: string
       /** Measured rest before this set, and whether the member skipped the timer. */
       restSeconds?: number
@@ -114,6 +122,7 @@ export const updateLoggedSet = (
     rir?: number
     rpe?: number
     isWarmup: boolean
+    setType: number
   },
 ) =>
   updateData<typeof payload, unknown>(
@@ -122,6 +131,25 @@ export const updateLoggedSet = (
   )
 export const deleteLoggedSet = (setId: string) =>
   deleteData(`${BASE}/sets/${encodeURIComponent(setId)}`)
+
+/** Downloads the member's training diary as CSV or JSON. */
+export const exportWorkouts = (format: 'csv' | 'json') =>
+  readBlob(`${BASE}/export?format=${encodeURIComponent(format)}`)
+
+export interface WorkoutImportResult {
+  importedSessions: number
+  importedSets: number
+  skippedSets: number
+  unmatchedExercises: string[]
+  warnings: string[]
+}
+
+/** Imports a Hevy, Strong, FitNotes or openGym CSV as completed free sessions. */
+export const importWorkouts = (payload: {
+  content: string
+  format?: string | null
+  fileName?: string | null
+}) => createData<typeof payload, WorkoutImportResult>(`${BASE}/import`, payload)
 export const listRecentExercises = (languageCode = EXERCISE_LANGUAGE) =>
   readData<RecentExerciseItem[]>(
     `${BASE}/exercises/recent?${query({ languageCode })}`,

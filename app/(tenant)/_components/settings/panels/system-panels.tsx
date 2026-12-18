@@ -1,13 +1,17 @@
 'use client'
 
-import { Download, RotateCcw } from '@/components/icons'
-import { useState } from 'react'
+import { Download, LoaderCircle, RotateCcw, Upload } from '@/components/icons'
+import { useRef, useState } from 'react'
 
 import {
   getMeasurementSummary,
   listMyMeasurements,
 } from '@/app/(tenant)/_api/training-api'
-import { listMyWorkouts } from '@/app/(tenant)/_api/workout-api'
+import {
+  exportWorkouts,
+  importWorkouts,
+  listMyWorkouts,
+} from '@/app/(tenant)/_api/workout-api'
 import { START_TOUR_EVENT } from '@/app/(tenant)/_components/onboarding/onboarding-tour'
 import { DEFAULT_PREFERENCES } from '@/app/(tenant)/_model/preferences'
 import { Button } from '@/components/ui/button'
@@ -41,10 +45,21 @@ export function AdvancedPanel({ draft, replace }: PanelProps) {
 
 /** Everything the member has logged, as one JSON file they can keep or hand to a coach. */
 export function DataPanel({ draft }: PanelProps) {
-  const [exporting, setExporting] = useState(false)
+  const [exporting, setExporting] = useState<'json' | 'csv' | 'workout-json' | null>(null)
+  const [importing, setImporting] = useState(false)
+  const importRef = useRef<HTMLInputElement | null>(null)
+
+  const saveBlob = (blob: Blob, fileName: string) => {
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = fileName
+    link.click()
+    URL.revokeObjectURL(url)
+  }
 
   const download = async () => {
-    setExporting(true)
+    setExporting('json')
 
     try {
       const [measurements, summary, workouts] = await Promise.all([
@@ -61,16 +76,10 @@ export function DataPanel({ draft }: PanelProps) {
         workouts,
       }
 
-      const blob = new Blob([JSON.stringify(payload, null, 2)], {
-        type: 'application/json',
-      })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-
-      link.href = url
-      link.download = `hamowj-data-${new Date().toISOString().slice(0, 10)}.json`
-      link.click()
-      URL.revokeObjectURL(url)
+      saveBlob(
+        new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
+        `hamowj-data-${new Date().toISOString().slice(0, 10)}.json`,
+      )
 
       toast.success('فایل داده‌ها آماده شد')
     } catch (error) {
@@ -78,21 +87,113 @@ export function DataPanel({ draft }: PanelProps) {
         description: error instanceof Error ? error.message : undefined,
       })
     } finally {
-      setExporting(false)
+      setExporting(null)
+    }
+  }
+
+  const exportDiary = async (format: 'csv' | 'json') => {
+    setExporting(format === 'csv' ? 'csv' : 'workout-json')
+    try {
+      const blob = await exportWorkouts(format)
+      saveBlob(blob, `hamowj-workouts-${new Date().toISOString().slice(0, 10)}.${format}`)
+      toast.success(format === 'csv' ? 'فایل CSV تمرین‌ها آماده شد' : 'فایل JSON تمرین‌ها آماده شد')
+    } catch (error) {
+      toast.error('خروجی تمرین‌ها ناموفق بود', {
+        description: error instanceof Error ? error.message : undefined,
+      })
+    } finally {
+      setExporting(null)
+    }
+  }
+
+  const importCsv = async (file: File | null) => {
+    if (!file) return
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      toast.error('فقط فایل CSV پشتیبانی می‌شود')
+      return
+    }
+
+    setImporting(true)
+    try {
+      const content = await file.text()
+      const result = await importWorkouts({ content, fileName: file.name })
+      const unmatched =
+        result.unmatchedExercises.length > 0
+          ? ` · ${result.unmatchedExercises.slice(0, 3).join('، ')}${result.unmatchedExercises.length > 3 ? ' و …' : ''} پیدا نشد`
+          : ''
+      toast.success(
+        `${result.importedSessions.toLocaleString('fa-IR')} جلسه و ${result.importedSets.toLocaleString('fa-IR')} ست وارد شد${unmatched}`,
+      )
+    } catch (error) {
+      toast.error('ورود فایل ناموفق بود', {
+        description: error instanceof Error ? error.message : undefined,
+      })
+    } finally {
+      setImporting(false)
+      if (importRef.current) importRef.current.value = ''
     }
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <p className="text-muted-foreground text-xs leading-6">
         فایل شامل جلسات تمرین، ست‌ها، اندازه‌گیری‌ها و تنظیمات توست. می‌توانی آن را نگه داری یا
         برای مربی بفرستی.
       </p>
 
-      <Button variant="outline" size="sm" onClick={() => void download()} disabled={exporting}>
-        <Download className="size-4" />
-        {exporting ? 'در حال آماده‌سازی…' : 'دریافت فایل JSON'}
-      </Button>
+      <div className="space-y-2">
+        <p className="text-xs font-semibold">خروجی</p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={() => void download()} disabled={!!exporting}>
+            <Download className="size-4" />
+            {exporting === 'json' ? 'در حال آماده‌سازی…' : 'دریافت کامل JSON'}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void exportDiary('csv')}
+            disabled={!!exporting}
+          >
+            <Download className="size-4" />
+            {exporting === 'csv' ? 'در حال آماده‌سازی…' : 'CSV تمرین‌ها'}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void exportDiary('json')}
+            disabled={!!exporting}
+          >
+            <Download className="size-4" />
+            {exporting === 'workout-json' ? 'در حال آماده‌سازی…' : 'JSON تمرین‌ها'}
+          </Button>
+        </div>
+      </div>
+
+      <div className="space-y-2 border-t pt-3">
+        <p className="text-xs font-semibold">ورود از اپ‌های دیگر</p>
+        <p className="text-muted-foreground text-[11px] leading-5">
+          خروجی CSV اپ‌های Hevy، Strong، FitNotes یا openGym را انتخاب کن. ست‌ها به‌عنوان جلسه‌های
+          آزاد تکمیل‌شده وارد می‌شوند و حرکت‌های ناشناس جدا گزارش می‌شوند.
+        </p>
+        <input
+          ref={importRef}
+          type="file"
+          accept=".csv,text/csv"
+          className="hidden"
+          id="workout-import-csv"
+          onChange={(event) => void importCsv(event.target.files?.[0] ?? null)}
+        />
+        <Button asChild variant="outline" size="sm" disabled={importing}>
+          <label htmlFor="workout-import-csv" className="cursor-pointer">
+            {importing ? (
+              <LoaderCircle className="size-4 animate-spin" />
+            ) : (
+              <Upload className="size-4" />
+            )}
+            {importing ? 'در حال ورود…' : 'انتخاب فایل CSV'}
+          </label>
+        </Button>
+      </div>
     </div>
   )
 }

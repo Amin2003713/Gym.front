@@ -203,3 +203,13 @@ export const XCircle = packIcon('error')
 export const XIcon = packIcon('close')
 export { Bot, Hand, Mic, MicOff, PhoneOff } from 'lucide-react'
 export type { LucideIcon, LucideProps } from 'lucide-react'
+
+// Media and nutrition glyphs the HamOwj pack does not draw yet; same stroke family.
+export {
+  Utensils,
+  QrCode,
+  Droplet,
+  Camera,
+  Salad,
+  Apple,
+} from 'lucide-react'

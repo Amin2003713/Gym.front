@@ -41,6 +41,15 @@ export interface CoachConversation extends Omit<CoachConversationSummary, 'messa
   messages: CoachMessage[]
 }
 
+export interface CoachAiInfo {
+  product: string
+  name: string
+  model: string
+  ownedBy: string
+  scope: 'member' | 'staff' | string
+  capabilities: string[]
+}
+
 export const COACH_KIND_COPY: Record<CoachConversationKind, { label: string; hint: string }> = {
   [CoachConversationKind.Ai]: {
     label: 'مربی هوشمند',

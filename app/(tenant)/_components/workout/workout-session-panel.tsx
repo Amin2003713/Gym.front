@@ -26,10 +26,13 @@ import {
   type LoggedSetItem,
   type SessionExerciseItem,
   type SessionResponse,
+  SetType,
+  SET_TYPE_LABELS,
   WorkoutSessionStatus,
   WorkoutSessionType,
   normalizeSessionStatus,
   normalizeSessionType,
+  normalizeSetType,
 } from '@/app/(tenant)/_model/workout.types'
 import { ExerciseMedia } from '@/components/exercise/exercise-media'
 import {
@@ -67,7 +70,7 @@ const fa = (value: number) => (value ?? 0).toLocaleString('fa-IR')
  */
 const DEFAULT_REST_SECONDS = 90
 
-type Draft = { reps: string; weightKg: string; rir: string; isWarmup: boolean }
+type Draft = { reps: string; weightKg: string; rir: string; setType: SetType }
 
 const draftFor = (exercise: SessionExerciseItem): Draft => ({
   // A timed slot logs its hold/round length in the reps field, so the default is the duration.
@@ -79,7 +82,7 @@ const draftFor = (exercise: SessionExerciseItem): Draft => ({
   weightKg: '0',
   // RIR 0 (no reps in reserve) is the honest default; the plan's target still wins.
   rir: exercise.targetRir != null ? String(exercise.targetRir) : '0',
-  isWarmup: false,
+  setType: SetType.Normal,
 })
 
 /**
@@ -370,7 +373,8 @@ export function WorkoutSessionPanel({
             reps: Number(values.reps),
             weightKg: Number(values.weightKg),
             ...(values.rir !== '' ? { rir: Number(values.rir) } : {}),
-            isWarmup: values.isWarmup,
+            isWarmup: values.setType === SetType.Warmup,
+            setType: values.setType,
             clientRequestId,
             ...(restResult
               ? { restSeconds: restResult.seconds, restSkipped: restResult.skipped }
@@ -381,7 +385,7 @@ export function WorkoutSessionPanel({
       delete pendingRequestIds.current[requestKey]
       setDrafts((old) => ({
         ...old,
-        [exercise.exerciseId]: { ...values, isWarmup: false },
+        [exercise.exerciseId]: { ...values, setType: SetType.Normal },
       }))
 
       toast.success('ست ثبت شد')
@@ -541,7 +545,8 @@ export function WorkoutSessionPanel({
         reps,
         weightKg: weight,
         ...(set.rir != null ? { rir: set.rir } : {}),
-        isWarmup: set.isWarmup,
+        setType: normalizeSetType(set.setType, set.isWarmup),
+        isWarmup: normalizeSetType(set.setType, set.isWarmup) === SetType.Warmup,
       })
 
       toast.success('ست ویرایش شد')
@@ -913,7 +918,7 @@ export function WorkoutSessionPanel({
                                 })()}
                               </td>
                               <td className="text-muted-foreground p-2 text-xs">
-                                {set.isWarmup ? 'گرم‌کردن' : 'اصلی'}
+                                {SET_TYPE_LABELS[normalizeSetType(set.setType, set.isWarmup)] ?? 'اصلی'}
                               </td>
                               <td className="p-2">
                                 <div className="flex justify-end gap-1">
@@ -961,7 +966,7 @@ export function WorkoutSessionPanel({
                           </p>
                         )
                       })()}
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                         <label className="space-y-1 text-xs">
                           <span className="text-muted-foreground">
                             {current.exerciseType === 1 ? 'ثانیه' : 'تکرار'}
@@ -1002,15 +1007,23 @@ export function WorkoutSessionPanel({
                             }
                           />
                         </div>
-                        <label className="flex items-center gap-2 pt-5 text-xs">
-                          <input
-                            type="checkbox"
-                            checked={currentDraft.isWarmup}
+                        <label className="space-y-1 text-xs">
+                          <span className="text-muted-foreground">نوع ست</span>
+                          <select
+                            value={currentDraft.setType}
                             onChange={(event) =>
-                              updateDraft(current, { isWarmup: event.target.checked })
+                              updateDraft(current, {
+                                setType: Number(event.target.value) as SetType,
+                              })
                             }
-                          />
-                          ست گرم‌کردن
+                            className="border-input bg-background focus-visible:ring-ring h-9 w-full rounded-lg border px-2 text-xs focus-visible:ring-2"
+                          >
+                            {Object.entries(SET_TYPE_LABELS).map(([code, label]) => (
+                              <option key={code} value={code}>
+                                {label}
+                              </option>
+                            ))}
+                          </select>
                         </label>
                       </div>
 

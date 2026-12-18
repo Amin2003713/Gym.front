@@ -17,6 +17,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { toast } from '@/lib/toast'
 
+import { GymPassCard } from './gym-pass-card'
+
 const FEATURE_LABELS: Array<{ flag: ProductFeature; label: string }> = [
   { flag: ProductFeature.WorkoutTracking, label: 'ثبت تمرین' },
   { flag: ProductFeature.ExerciseLibrary, label: 'کتابخانه حرکات' },
@@ -104,6 +106,8 @@ export function MemberMembership() {
           پکیج‌های باشگاه یا مربی شما، با قیمت و امکانات خودشان.
         </p>
       </header>
+
+      <GymPassCard />
 
       {featured && (
         <section className="border-primary/30 bg-primary/5 space-y-2 rounded-2xl border p-4">

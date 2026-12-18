@@ -80,6 +80,45 @@ export interface MemberHome {
   bodyWeightTrend: BodyWeightPoint[] | null
 }
 
+export interface ReadinessFactor {
+  name: string
+  state: 'good' | 'watch' | 'low' | string
+  detail: string
+}
+
+export interface MemberReadiness {
+  date: string
+  score: number | null
+  band: 'high' | 'medium' | 'low' | 'unknown' | string
+  label: string
+  factors: ReadinessFactor[]
+  advice: string
+}
+
+export interface GymPass {
+  id: string
+  code: string
+  expiresAtUtc: string
+  active: boolean
+  memberName?: string | null
+}
+
+export interface MonthlyRecap {
+  year: number
+  month: number
+  from: string
+  to: string
+  sessions: number
+  activeDays: number
+  totalSets: number
+  volumeKg: number
+  personalRecords: number
+  topExerciseName: string | null
+  topMuscle: string | null
+  weightChangeKg: number | null
+  averageSessionMinutes: number | null
+}
+
 /**
  * Everything the measurement form can send. The backend upserts per day, so an omitted field clears
  * that day's value - the form always sends the full set it collected.
